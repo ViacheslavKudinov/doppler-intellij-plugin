@@ -87,6 +87,8 @@ class SecretNameMappingTest {
             listOf(
                 "PATH",
                 "path",
+                "GIT_SSH_COMMAND",
+                "git_ssh_command",
                 "LD_PRELOAD",
                 "LD_AUDIT",
                 "lD_LIBRARY_PATH",

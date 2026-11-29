@@ -48,6 +48,7 @@ object DopplerSecretNames {
     private val UNSAFE_ENVIRONMENT_NAMES =
         setOf(
             "PATH",
+            "GIT_SSH_COMMAND",
             "NODE_OPTIONS",
             "NODE_PATH",
             "JAVA_TOOL_OPTIONS",

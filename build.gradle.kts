@@ -97,7 +97,7 @@ dependencies {
         add("testUiImplementation", libs.guava.get()) {
             because("Fix vulnerabilities in the IntelliJ Platform UI test framework's transitive Guava dependency")
         }
-        add("testUiImplementation", "com.google.protobuf:protobuf-java:3.25.5") {
+        add("testUiImplementation", "com.google.protobuf:protobuf-java:3.25.9") {
             because("Fix a denial-of-service vulnerability in the IntelliJ Platform UI test framework's transitive Protobuf dependency")
         }
     }

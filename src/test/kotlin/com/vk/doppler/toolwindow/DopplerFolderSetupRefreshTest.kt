@@ -3,8 +3,6 @@ package com.vk.doppler.toolwindow
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.ui.TestDialog
-import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.testFramework.TestActionEvent
@@ -63,6 +61,19 @@ class DopplerFolderSetupRefreshTest : BasePlatformTestCase() {
             }
         }
     }
+
+    fun `test unsupported installation points to manual instructions without CLI calls`() =
+        withPanel { panel, cli ->
+            var openedInstructions = 0
+            panel.installInstructionsOpener = { openedInstructions++ }
+
+            invokePanel(panel, "showUnsupportedInstallInstructions")
+            assertTrue(statusText(panel).contains("installed manually"))
+            clickStatusLink(panel, "Installation instructions")
+
+            assertEquals(1, openedInstructions)
+            assertTrue(cli.calls().isEmpty())
+        }
 
     fun `test status errors show detail and fallback without requesting projects`() =
         withPanel("status-error") { panel, cli ->
@@ -553,78 +564,6 @@ class DopplerFolderSetupRefreshTest : BasePlatformTestCase() {
         }
     }
 
-    fun `test reviewed installer can be cancelled without running or deleting it`() =
-        withPanel { panel, cli ->
-            val path = createInstallerTempFile()
-            val installer = ReviewedInstaller(path, installerSha256(ByteArray(0)))
-            var confirmations = 0
-            TestDialogManager.setTestDialog(
-                TestDialog { message ->
-                    confirmations++
-                    assertTrue(message.contains(path.fileName.toString()))
-                    assertTrue(message.contains(installer.sha256))
-                    assertTrue(message.contains("Install for Current User"))
-                    assertTrue(message.contains("administrator privileges"))
-                    // Buttons: 0 = current user, 1 = system-wide (sudo), 2 = Cancel.
-                    2
-                },
-                testRootDisposable,
-            )
-            try {
-                field("reviewedInstaller").set(panel, installer)
-                invokePanel(panel, "showInstallerReady", installer)
-                assertTrue(statusText(panel).contains("Review the downloaded installer"))
-                assertTrue(statusText(panel).contains("Run reviewed installer"))
-                assertTrue(statusText(panel).contains("Discard downloaded installer"))
-                cli.clearCalls()
-                invokePanel(panel, "runReviewedInstaller", installer)
-                assertEquals(1, confirmations)
-                assertSame(installer, field("reviewedInstaller").get(panel))
-                assertTrue(Files.exists(path))
-                assertTrue(cli.calls().isEmpty())
-            } finally {
-                deleteInstallerTempFile(path)
-            }
-        }
-
-    fun `test reviewed installer sends the chosen scope command and keeps it when the terminal fails`() =
-        withPanel { panel, cli ->
-            val path = createInstallerTempFile()
-            val installer = ReviewedInstaller(path, installerSha256(ByteArray(0)))
-            var answer = 0
-            TestDialogManager.setTestDialog(TestDialog { answer }, testRootDisposable)
-            val sent = mutableListOf<String>()
-            var terminalAvailable = true
-            panel.installCommandSender = { command ->
-                sent += command
-                terminalAvailable
-            }
-            try {
-                cli.clearCalls()
-                field("reviewedInstaller").set(panel, installer)
-                invokePanel(panel, "runReviewedInstaller", installer)
-                assertEquals(reviewedInstallerCommand(installer, InstallerScope.USER), sent.single())
-                assertNull(field("reviewedInstaller").get(panel))
-
-                answer = 1
-                terminalAvailable = false
-                field("reviewedInstaller").set(panel, installer)
-                invokePanel(panel, "runReviewedInstaller", installer)
-                assertEquals(reviewedInstallerCommand(installer, InstallerScope.SYSTEM), sent.last())
-                assertSame(installer, field("reviewedInstaller").get(panel))
-                assertTrue(cli.calls().isEmpty())
-
-                answer = -1
-                terminalAvailable = true
-                field("reviewedInstaller").set(panel, installer)
-                invokePanel(panel, "runReviewedInstaller", installer)
-                assertEquals(2, sent.size)
-                assertSame(installer, field("reviewedInstaller").get(panel))
-            } finally {
-                deleteInstallerTempFile(path)
-            }
-        }
-
     fun `test login command uses resolved executable when it is absent from PATH`() =
         withPanel { panel, cli ->
             val cliDirectory = cli.executable.parent.toString()
@@ -652,54 +591,6 @@ class DopplerFolderSetupRefreshTest : BasePlatformTestCase() {
             invokePanel(panel, "sendDopplerLogin")
             assertEquals(1, sent.size)
             assertTrue(statusText(panel).contains("The Doppler CLI could not be found."))
-        }
-
-    fun `test reviewed installer rejects stale missing and symlink files before confirmation`() =
-        withPanel { panel, _ ->
-            val path = createInstallerTempFile()
-            val target = createInstallerTempFile()
-            val installer = ReviewedInstaller(path, "a".repeat(64))
-            var confirmations = 0
-            TestDialogManager.setTestDialog(
-                TestDialog {
-                    confirmations++
-                    1
-                },
-                testRootDisposable,
-            )
-            try {
-                invokePanel(panel, "runReviewedInstaller", installer)
-                field("reviewedInstaller").set(panel, installer)
-                Files.delete(path)
-                invokePanel(panel, "runReviewedInstaller", installer)
-                Files.createSymbolicLink(path, target)
-                invokePanel(panel, "runReviewedInstaller", installer)
-                assertEquals(0, confirmations)
-                assertSame(installer, field("reviewedInstaller").get(panel))
-                assertTrue(Files.exists(target))
-            } finally {
-                Files.deleteIfExists(path)
-                deleteInstallerTempFile(target)
-            }
-        }
-
-    fun `test discarding a reviewed installer removes only that file and clears its state`() =
-        withPanel { panel, _ ->
-            val path = createInstallerTempFile()
-            val installer = ReviewedInstaller(path, "a".repeat(64))
-            try {
-                val status = field("statusPanel").get(panel) as com.intellij.ui.components.JBPanelWithEmptyText
-                status.emptyText.withUnscaledGapAfter(0)
-                status.emptyText.isCenterAlignText = false
-                field("reviewedInstaller").set(panel, installer)
-                invokePanel(panel, "showInstallerReady", installer)
-                clickStatusLink(panel, "Discard downloaded installer")
-                assertFalse(Files.exists(path))
-                assertNull(field("reviewedInstaller").get(panel))
-                assertEquals("Downloaded installer discarded.", statusText(panel))
-            } finally {
-                deleteInstallerTempFile(path)
-            }
         }
 
     fun `test ready refresh loads projects and setup and invalidates stale cached files`() {

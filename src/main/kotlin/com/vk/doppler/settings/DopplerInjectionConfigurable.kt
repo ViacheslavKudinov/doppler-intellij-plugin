@@ -64,6 +64,8 @@ internal fun refreshSecretNameSuggestions(
     model.selectedItem = selectedName?.takeIf { it in suggestions }
 }
 
+internal fun mappingCellText(value: String): String = "<html>${StringUtil.escapeXmlEntities(value)}</html>"
+
 class DopplerInjectionConfigurable(
     private val project: Project,
 ) : BoundConfigurable("Run and Debug") {
@@ -517,7 +519,8 @@ class DopplerInjectionConfigurable(
             row: Int,
             column: Int,
         ): Component {
-            val component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
+            val safeValue = (value as? String)?.let(::mappingCellText) ?: value
+            val component = super.getTableCellRendererComponent(table, safeValue, isSelected, hasFocus, row, column)
             val name = (value as? String).orEmpty().trim()
             val missing = table.convertColumnIndexToModel(column) == 0 && name.isNotEmpty() && knownNames?.contains(name) == false
             icon = if (missing) AllIcons.General.Error else null

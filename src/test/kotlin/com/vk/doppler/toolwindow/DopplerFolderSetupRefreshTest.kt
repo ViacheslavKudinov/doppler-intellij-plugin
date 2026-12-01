@@ -66,6 +66,7 @@ class DopplerFolderSetupRefreshTest : BasePlatformTestCase() {
         withPanel { panel, cli ->
             var openedInstructions = 0
             panel.installInstructionsOpener = { openedInstructions++ }
+            cli.clearCalls()
 
             invokePanel(panel, "showUnsupportedInstallInstructions")
             assertTrue(statusText(panel).contains("installed manually"))

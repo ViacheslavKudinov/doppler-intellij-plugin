@@ -107,7 +107,7 @@ dependencies {
         platform(libs.jackson.bom),
     )
     add("testUiImplementation", platform(libs.jackson.bom))
-    add("testUiImplementation", platform("io.netty:netty-bom:4.2.17.Final"))
+    add("testUiImplementation", platform("io.netty:netty-bom:4.2.21.Final"))
     // Fix quadratic W3C tracestate parsing in the UI test framework's transitive OpenTelemetry API.
     add("testUiImplementation", platform("io.opentelemetry:opentelemetry-bom:1.68.0"))
 

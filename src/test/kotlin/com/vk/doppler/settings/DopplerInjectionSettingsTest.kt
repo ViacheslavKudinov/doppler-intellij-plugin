@@ -439,6 +439,17 @@ class DopplerInjectionSettingsTest : BasePlatformTestCase() {
                 val cell = renderer.getTableCellRendererComponent(table, "EXAMPLE", false, false, 0, column) as javax.swing.JLabel
                 assertEquals("Headers and both mapping columns must share left padding", headerPadding, cell.insets.left)
                 assertNull("Destination names must not be marked as missing source secrets", cell.icon)
+                val hostile =
+                    renderer.getTableCellRendererComponent(
+                        table,
+                        "<html><img src=\"http://127.0.0.1/\">",
+                        false,
+                        false,
+                        0,
+                        column,
+                    ) as javax.swing.JLabel
+                assertTrue(hostile.text.contains("&lt;img"))
+                assertFalse(hostile.text.contains("<img"))
             }
             val scrollPane =
                 javax.swing.SwingUtilities.getAncestorOfClass(

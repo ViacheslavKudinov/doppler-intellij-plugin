@@ -2,6 +2,28 @@
 
 # Doppler-plugin Changelog
 
+## [1.12.2](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/compare/v1.12.1...v1.12.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cli:** block Git SSH command injection via secrets ([#176](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/176)) ([936b512](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/936b512421b6d3a33f85c86ec23b337082c9786e))
+* **deps:** patch UI test dependency vulnerabilities ([#172](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/172)) ([b3bd7ac](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/b3bd7aced53f925fc93f2ea0925941ac8dd7d68a))
+* **deps:** update dependency at.yawk.lz4:lz4-java to v1.15.0 ([#187](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/187)) ([c4f154e](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/c4f154eec6728d7dcc81f0024d3453a3397abf59))
+* **deps:** update dependency com.google.protobuf:protobuf-java to v3.25.9 ([#178](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/178)) ([892a3d6](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/892a3d6b60dbaaf78e5875f6767f495dc4b4e250))
+* **deps:** update dependency com.google.protobuf:protobuf-java to v4 ([#181](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/181)) ([57d2b18](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/57d2b184f2ea4cd1c328e7080c85de4f1f0163f1))
+* **deps:** update dependency io.netty:netty-bom to v4.2.21.final ([#179](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/179)) ([f5067a0](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/f5067a0141a0ca36e803830f4c0d1efd79b34987))
+* **deps:** update dependency io.opentelemetry:opentelemetry-bom to v1.68.0 ([#180](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/180)) ([6bd3eec](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/6bd3eece4a93b6e3545dded1bf57ab2388575821))
+
+
+### Maintenance
+
+* **deps:** update anchore/scan-action action to v7.4.3 ([#183](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/183)) ([c34a106](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/c34a106daa5b700eb8eb7219c70190e3a2198be8))
+* **deps:** update github/codeql-action action to v4.39.5 ([#185](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/185)) ([ac977f9](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/ac977f996d4445d529e884877ff12c2aab5fd782))
+* **deps:** update gradle to v9.9.3 ([#186](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/186)) ([a2d0c65](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/a2d0c6563c744e29273fed7c3c76124e498df2a8))
+* **deps:** update zizmorcore/zizmor-action action to v0.9.1 ([#177](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/177)) ([6e8bf17](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/6e8bf179629a96275e76f98a941dddabf4db6346))
+* **deps:** update zizmorcore/zizmor-action action to v0.9.2 ([#184](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/184)) ([2157762](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/21577625301666658754f829c3829ef6c4c57063))
+
 ## [1.12.1](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/compare/v1.12.0...v1.12.1) (2026-11-27)
 
 

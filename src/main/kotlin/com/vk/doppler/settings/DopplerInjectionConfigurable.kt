@@ -17,6 +17,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.JBColor
 import com.intellij.ui.ToolbarDecorator
@@ -63,6 +64,8 @@ internal fun refreshSecretNameSuggestions(
     suggestions.forEach(model::addElement)
     model.selectedItem = selectedName?.takeIf { it in suggestions }
 }
+
+internal fun mappingCellText(value: String): String = "<html>${StringUtil.escapeXmlEntities(value)}</html>"
 
 class DopplerInjectionConfigurable(
     private val project: Project,
@@ -517,7 +520,8 @@ class DopplerInjectionConfigurable(
             row: Int,
             column: Int,
         ): Component {
-            val component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
+            val safeValue = (value as? String)?.let(::mappingCellText) ?: value
+            val component = super.getTableCellRendererComponent(table, safeValue, isSelected, hasFocus, row, column)
             val name = (value as? String).orEmpty().trim()
             val missing = table.convertColumnIndexToModel(column) == 0 && name.isNotEmpty() && knownNames?.contains(name) == false
             icon = if (missing) AllIcons.General.Error else null

@@ -335,10 +335,9 @@ class DopplerService(
 
 /**
  * Applies writes only while the remote config still matches the state the editor was based on.
- * The CLI has no atomic compare-and-set operation, so one preflight check protects against stale
- * editors without adding a remote read before every individual mutation.
- * Account identity is checked once before reading. CLI calls cannot pin authentication, so
- * switching accounts during a save remains unsafe.
+ * The CLI has no atomic compare-and-set operation, so the preflight read protects against stale
+ * editors without adding a remote read before every individual mutation. Authentication is
+ * revalidated around each mutation because CLI calls cannot pin the account being modified.
  */
 internal fun applyChangesWithOptimisticLock(
     expectedSnapshot: Map<String, String?>,
@@ -350,7 +349,9 @@ internal fun applyChangesWithOptimisticLock(
     onSnapshotAdvanced: (Map<String, String?>) -> Unit = {},
 ) {
     checkAuthContext()
-    if (loadSnapshot() != expectedSnapshot) {
+    val currentSnapshot = loadSnapshot()
+    checkAuthContext()
+    if (currentSnapshot != expectedSnapshot) {
         throw DopplerCliException(
             "This config changed in Doppler after it was opened. Your edits were kept. Copy your edits, reload the config, and reconcile them with the latest server state before saving again.",
             DopplerCliException.Kind.REMOTE_CHANGED,
@@ -358,9 +359,11 @@ internal fun applyChangesWithOptimisticLock(
     }
     var committedSnapshot = expectedSnapshot
     for ((name, value) in changes.upserted) {
+        checkAuthContext()
         try {
             setSecret(name, value)
         } catch (error: DopplerCliException) {
+            checkAuthContext()
             if (error.kind != DopplerCliException.Kind.GENERIC || name in expectedSnapshot || changes.removed.isEmpty()) {
                 throw error
             }
@@ -370,11 +373,14 @@ internal fun applyChangesWithOptimisticLock(
                     "Renaming at a secret limit requires temporary headroom; increase the limit or free unused capacity in Doppler.",
             )
         }
+        checkAuthContext()
         committedSnapshot = SecretChanges(mapOf(name to value), emptySet()).applyTo(committedSnapshot)
         onSnapshotAdvanced(committedSnapshot)
     }
     if (changes.removed.isNotEmpty()) {
+        checkAuthContext()
         deleteSecrets(changes.removed)
+        checkAuthContext()
         committedSnapshot = committedSnapshot - changes.removed
         onSnapshotAdvanced(committedSnapshot)
     }

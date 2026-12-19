@@ -285,9 +285,9 @@ class DopplerInstallerOptionsTest {
     }
 
     @Test
-    fun `login command avoids POSIX quoting on Windows terminals`() {
+    fun `login command uses the resolved executable path on Windows terminals`() {
         assertEquals(
-            "doppler login",
+            "\"C:\\Program Files\\doppler\\doppler.exe\" login",
             dopplerLoginCommand("C:\\Program Files\\doppler\\doppler.exe", windows = true),
         )
     }

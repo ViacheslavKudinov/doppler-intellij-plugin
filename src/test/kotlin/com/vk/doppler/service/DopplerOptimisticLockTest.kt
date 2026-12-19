@@ -31,7 +31,7 @@ class DopplerOptimisticLockTest {
     }
 
     @Test
-    fun `multi-operation save performs one preflight read`() {
+    fun `multi-operation save checks authentication around each mutation`() {
         val remote = linkedMapOf<String, String?>("A" to "old-a", "B" to "old-b", "C" to "old-c")
         val writes = mutableListOf<String>()
         var reads = 0
@@ -58,8 +58,35 @@ class DopplerOptimisticLockTest {
         )
 
         assertEquals(1, reads)
-        assertEquals(1, accountChecks)
+        assertEquals(6, accountChecks)
         assertEquals(listOf("A", "B"), writes)
+    }
+
+    @Test
+    fun `account switch during a write prevents remaining mutations`() {
+        val writes = mutableListOf<String>()
+        var accountChanged = false
+        val error =
+            expectConflict {
+                applyChangesWithOptimisticLock(
+                    expectedSnapshot = mapOf("OLD" to "value"),
+                    changes = SecretChanges(linkedMapOf("A" to "new-a", "B" to "new-b"), setOf("OLD")),
+                    checkAuthContext = {
+                        if (accountChanged) {
+                            throw DopplerCliException("Account changed", DopplerCliException.Kind.AUTH_CONTEXT_CHANGED)
+                        }
+                    },
+                    loadSnapshot = { mapOf("OLD" to "value") },
+                    deleteSecrets = { fail("Must not delete after the account changes") },
+                    setSecret = { name, _ ->
+                        writes += name
+                        accountChanged = true
+                    },
+                )
+            }
+
+        assertEquals(DopplerCliException.Kind.AUTH_CONTEXT_CHANGED, error.kind)
+        assertEquals(listOf("A"), writes)
     }
 
     @Test

@@ -25,6 +25,9 @@ jobs:
         with:
           egress-policy: block
           allowed-endpoints: >
+            140.82.113.21:443
+            184.33.233.14:443
+            44.252.228.21:443
             api.github.com:443
             github.com:443
           
@@ -99,7 +102,7 @@ jobs:
             tuf-repo-cdn.sigstore.dev:443
             tuf-repo.github.com:443
             www.jetbrains.com:443
-
+          
       - name: Checkout validated release commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

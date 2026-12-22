@@ -70,10 +70,10 @@ jobs:
         # your codebase is analyzed, see https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/codeql-code-scanning-for-compiled-languages
     steps:
 
-    # - name: Harden the runner (Audit all outbound calls)
-    #  uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-    #  with:
-    #    egress-policy: auditm
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: auditm
 
     - name: Checkout repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,10 +146,10 @@ jobs:
       if: needs.analyze.result != 'success'
       run: exit 1
 
-    # - name: Harden the runner (Audit all outbound calls)
-    #  uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-    #  with:
-    #    egress-policy: audit
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
 
     # No checkout or project commands in this privileged job. SARIF is untrusted data,
     # not proof of analysis integrity; the boundary isolates the upload credentials.

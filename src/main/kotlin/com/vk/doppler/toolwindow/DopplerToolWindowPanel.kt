@@ -9,17 +9,14 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
-import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.SimpleToolWindowPanel
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.text.StringUtil
-import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.terminal.frontend.toolwindow.TerminalToolWindowTabsManager
 import com.intellij.ui.ColoredTreeCellRenderer
@@ -49,13 +46,9 @@ import java.awt.Component
 import java.awt.KeyboardFocusManager
 import java.beans.PropertyChangeEvent
 import java.beans.PropertyChangeListener
-import java.net.HttpURLConnection
-import java.net.URI
 import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
-import javax.net.ssl.HttpsURLConnection
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JTree
@@ -72,7 +65,6 @@ private const val CARD_STATUS = "status"
 private const val CARD_TREE = "tree"
 private const val DOPPLER_TERMINAL_TAB_NAME = "Doppler CLI"
 private const val INSTALL_DOCS_URL = "https://docs.doppler.com/docs/install-cli"
-private const val MAX_INSTALLER_REDIRECTS = 5
 private const val MESSAGE_COLLAPSE_DELAY_MS = 5_000
 private val AUTOMATIC_REFRESH_INTERVAL_NANOS = TimeUnit.SECONDS.toNanos(30)
 
@@ -94,11 +86,10 @@ class DopplerToolWindowPanel(
     private var refreshing = false
     private var refreshOperation = CliOperation.TREE_STARTUP
     private var disposed = false
-    private var downloadingInstaller = false
-    private var reviewedInstaller: ReviewedInstaller? = null
 
-    /** Sends a reviewed-installer command to the terminal; tests replace it so no real shell runs the installer. */
+    /** Sends an install command to the terminal; tests replace it so no real shell runs it. */
     internal var installCommandSender: (String) -> Boolean = { sendInstallCommand(it) }
+    internal var installInstructionsOpener: () -> Unit = { BrowserUtil.browse(INSTALL_DOCS_URL) }
     private val refreshGate = DopplerTreeRefreshGate()
     private val focusManager = KeyboardFocusManager.getCurrentKeyboardFocusManager()
     private val focusListener = DopplerFocusRefreshListener(this, ::refresh)
@@ -449,7 +440,7 @@ class DopplerToolWindowPanel(
                     installCliInTerminal()
                 }
                 statusPanel.emptyText.appendLine("Installation instructions", SimpleTextAttributes.LINK_ATTRIBUTES) {
-                    BrowserUtil.browse(INSTALL_DOCS_URL)
+                    installInstructionsOpener()
                 }
                 statusPanel.emptyText.appendLine("Set the CLI path…", SimpleTextAttributes.LINK_ATTRIBUTES) {
                     ShowSettingsUtil.getInstance().showSettingsDialog(project, DopplerConfigurable::class.java)
@@ -488,14 +479,14 @@ class DopplerToolWindowPanel(
             SystemInfo.isLinux -> {
                 val option = detectLinuxInstallerOption()
                 if (option == null) {
-                    reviewLinuxInstaller()
+                    showUnsupportedInstallInstructions()
                 } else {
                     sendInstallCommand(option.command)
                 }
             }
 
             else -> {
-                reviewLinuxInstaller()
+                showUnsupportedInstallInstructions()
             }
         }
     }
@@ -505,118 +496,13 @@ class DopplerToolWindowPanel(
         return linuxInstallerOption(osRelease)
     }
 
-    private fun reviewLinuxInstaller() {
-        if (downloadingInstaller) return
-        downloadingInstaller = true
-        ProgressManager.getInstance().run(
-            object : Task.Backgroundable(project, "Downloading Doppler installer for review…", true) {
-                private lateinit var installer: ReviewedInstaller
-
-                override fun run(indicator: ProgressIndicator) {
-                    installer = downloadInstaller()
-                }
-
-                override fun onSuccess() {
-                    if (project.isDisposed || disposed) {
-                        deleteInstallerTempFile(installer.path)
-                        return
-                    }
-                    reviewedInstaller = installer
-                    val file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(installer.path)
-                    if (file == null) {
-                        deleteInstallerTempFile(installer.path)
-                        reviewedInstaller = null
-                        showStatus("Could not open the downloaded installer for review.", null)
-                        return
-                    }
-                    OpenFileDescriptor(project, file).navigate(true)
-                    showInstallerReady(installer)
-                }
-
-                override fun onThrowable(error: Throwable) {
-                    if (!project.isDisposed && !disposed) {
-                        showStatus("Could not download the Doppler installer: ${error.message}", null)
-                    }
-                }
-
-                override fun onFinished() {
-                    downloadingInstaller = false
-                }
-            },
-        )
-    }
-
-    private fun downloadInstaller(): ReviewedInstaller {
-        var url = trustedInstallerUrl(URI(INSTALL_SCRIPT_URL))
-        for (redirect in 0..MAX_INSTALLER_REDIRECTS) {
-            val connection =
-                url.openConnection() as? HttpsURLConnection
-                    ?: error("Installer URL must use HTTPS.")
-            connection.instanceFollowRedirects = false
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 30_000
-            try {
-                when (val response = connection.responseCode) {
-                    in 300..399 -> {
-                        require(redirect < MAX_INSTALLER_REDIRECTS) { "Too many installer redirects." }
-                        val location =
-                            connection.getHeaderField("Location")
-                                ?: error("Installer redirect did not include a location.")
-                        url = trustedInstallerUrl(url.toURI().resolve(location))
-                    }
-
-                    HttpURLConnection.HTTP_OK -> {
-                        val bytes = connection.inputStream.use { it.readNBytes(MAX_INSTALLER_BYTES + 1) }
-                        return saveReviewedInstaller(bytes)
-                    }
-
-                    else -> {
-                        error("Installer download failed with HTTP status $response.")
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
-        }
-        error("Too many installer redirects.")
-    }
-
-    private fun showInstallerReady(installer: ReviewedInstaller) {
+    private fun showUnsupportedInstallInstructions() {
         statusPanel.emptyText.clear()
-        statusPanel.emptyText.text = "Review the downloaded installer in the editor before running it."
-        statusPanel.emptyText.appendLine("Run reviewed installer…", SimpleTextAttributes.LINK_ATTRIBUTES) {
-            runReviewedInstaller(installer)
-        }
-        statusPanel.emptyText.appendLine("Discard downloaded installer", SimpleTextAttributes.LINK_ATTRIBUTES) {
-            if (reviewedInstaller == installer) {
-                deleteInstallerTempFile(installer.path)
-                reviewedInstaller = null
-                showStatus("Downloaded installer discarded.", null)
-            }
+        statusPanel.emptyText.text = "The Doppler CLI must be installed manually on this system."
+        statusPanel.emptyText.appendLine("Installation instructions", SimpleTextAttributes.LINK_ATTRIBUTES) {
+            installInstructionsOpener()
         }
         cardLayout.show(cards, CARD_STATUS)
-    }
-
-    private fun runReviewedInstaller(installer: ReviewedInstaller) {
-        if (reviewedInstaller != installer || !Files.isRegularFile(installer.path, LinkOption.NOFOLLOW_LINKS)) return
-        val choice =
-            Messages.showDialog(
-                project,
-                "This will run the downloaded file you reviewed (${installer.path.fileName}, " +
-                    "SHA-256 ${installer.sha256}). Its checksum is verified again right before it runs.\n\n" +
-                    "\"Install for Current User\" runs without sudo and installs into ~/.local/bin (recommended).\n" +
-                    "\"Install System-Wide\" runs the script with administrator privileges (sudo).\n\n" +
-                    "Continue only if you trust its contents.",
-                "Run Reviewed Doppler Installer",
-                arrayOf("Install for Current User", "Install System-Wide (sudo)", "Cancel"),
-                2,
-                Messages.getWarningIcon(),
-            )
-        val scope = installerScopeForChoice(choice) ?: return
-        if (!installCommandSender(reviewedInstallerCommand(installer, scope))) {
-            return
-        }
-        reviewedInstaller = null
     }
 
     private fun sendInstallCommand(command: String): Boolean =

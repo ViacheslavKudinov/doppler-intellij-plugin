@@ -17,8 +17,8 @@ buildscript {
     dependencies {
         classpath("org.jetbrains.intellij.platform:intellij-platform-gradle-plugin:2.20.1")
         classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
-        classpath(platform("io.netty:netty-bom:4.2.21.Final"))
-        classpath(platform("io.opentelemetry:opentelemetry-bom:1.68.0"))
+        classpath(platform("io.netty:netty-bom:4.2.22.Final"))
+        classpath(platform("io.opentelemetry:opentelemetry-bom:1.69.0"))
         constraints {
             classpath("org.jsoup:jsoup:1.24.1") {
                 because("Fix vulnerabilities in the IntelliJ Platform Gradle plugin's transitive jsoup dependency")
@@ -34,7 +34,7 @@ buildscript {
             classpath("com.google.guava:guava:33.8.0-jre") {
                 because("Fix vulnerabilities in the IntelliJ Platform Gradle plugin's transitive Guava dependency")
             }
-            classpath("com.google.protobuf:protobuf-java:4.36.2") {
+            classpath("com.google.protobuf:protobuf-java:4.37.0") {
                 because("Fix a denial-of-service vulnerability in the IntelliJ Platform Gradle plugin's transitive Protobuf dependency")
             }
         }

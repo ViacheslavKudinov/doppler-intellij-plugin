@@ -25,6 +25,9 @@ jobs:
         with:
           egress-policy: block
           allowed-endpoints: >
+            140.82.113.21:443
+            184.33.233.14:443
+            44.252.228.21:443
             api.github.com:443
             github.com:443
           

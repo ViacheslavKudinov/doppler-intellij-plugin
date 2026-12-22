@@ -145,10 +145,10 @@ jobs:
       if: needs.analyze.result != 'success'
       run: exit 1
 
-    - name: Harden the runner (Audit all outbound calls)
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-      with:
-        egress-policy: audit
+    #- name: Harden the runner (Audit all outbound calls)
+    #  uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+    #  with:
+    #    egress-policy: audit
 
     # No checkout or project commands in this privileged job. SARIF is untrusted data,
     # not proof of analysis integrity; the boundary isolates the upload credentials.

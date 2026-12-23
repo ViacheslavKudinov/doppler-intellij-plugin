@@ -374,6 +374,10 @@ class DopplerCliExecutionTest : BasePlatformTestCase() {
                 "PYTHONPATH",
                 "PYTHONHOME",
                 "PYTHONUSERBASE",
+                "GIT_CONFIG_COUNT",
+                "GIT_CONFIG_KEY_0",
+                "GIT_CONFIG_VALUE_0",
+                "GIT_CONFIG_PARAMETERS",
             )
         for (name in unsafeNames) {
             try {

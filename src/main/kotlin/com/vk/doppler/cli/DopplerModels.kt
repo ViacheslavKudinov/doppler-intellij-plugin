@@ -71,6 +71,7 @@ object DopplerSecretNames {
     fun isSafeForEnvironmentInjection(name: String): Boolean {
         val normalized = name.uppercase()
         return normalized !in UNSAFE_ENVIRONMENT_NAMES &&
+            !normalized.startsWith("GIT_CONFIG_") &&
             !normalized.startsWith("LD_") &&
             !normalized.startsWith("DYLD_")
     }

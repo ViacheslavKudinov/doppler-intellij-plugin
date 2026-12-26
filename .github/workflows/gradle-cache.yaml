@@ -32,9 +32,7 @@ jobs:
           cache-jdk: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       - name: Populate Gradle cache
         run: bash .github/scripts/gradle-with-retry.sh testClasses ktlintCheck --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4g

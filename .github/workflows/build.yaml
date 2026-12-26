@@ -56,9 +56,7 @@ jobs:
 
       # Setup Gradle
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       # Build plugin
       - name: Build plugin
@@ -141,9 +139,7 @@ jobs:
           cache-jdk: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       - name: Check Kotlin formatting
         run: bash .github/scripts/gradle-with-retry.sh ktlintCheck --no-daemon --console=plain
@@ -174,9 +170,7 @@ jobs:
           cache-jdk: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       - name: Generate PR SBOM
         run: bash .github/scripts/gradle-with-retry.sh cyclonedxBom -Psnapshot --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4g
@@ -203,9 +197,10 @@ jobs:
           if-no-files-found: error
 
       - name: Scan PR SBOM with Grype
-        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        uses: step-security/anchore-scan-action@a09aeacdedd17f1a8e912b3519ee9d7ea124498a # v7.4.2
         with:
           sbom: ${{ steps.sbom.outputs.path }}
+          grype-version: v0.122.1
           fail-build: true
           severity-cutoff: high
           output-format: table
@@ -257,9 +252,7 @@ jobs:
 
       # Setup Gradle
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       # Run tests
       - name: Run Tests
@@ -298,9 +291,7 @@ jobs:
 
       # Setup Gradle
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
+        uses: step-security/gradle-actions/setup-gradle@2dbaa2a58bd4447c762ed6e6a89a25f7c2a85f80 # v5.0.1
 
       # Run Verify Plugin task and IntelliJ Plugin Verifier tool
       - name: Run Plugin Verification tasks

@@ -57,7 +57,7 @@ The SBOM is generated from dependency information. It is not a guarantee of a co
 of your IDE, operating system, Doppler CLI, containers, or other software you run. Generating it
 also does not itself establish that its components are free of vulnerabilities.
 
-The release workflow scans the generated SBOM with the pinned `anchore/scan-action`
+The release workflow scans the generated SBOM with the pinned `step-security/anchore-scan-action`
 before signing the plugin. The scan is informational: vulnerability findings and
 scanner errors do not block signing or publishing. Other release checks remain
 blocking. The SARIF scan report is uploaded to GitHub code scanning by a separate,

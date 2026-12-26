@@ -2,6 +2,16 @@
 
 # Doppler-plugin Changelog
 
+## [1.12.3](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/compare/v1.12.2...v1.12.3) (2026-12-26)
+
+
+### Maintenance
+
+* Delete agentic workflows ([#210](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/210)) ([88d42a9](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/88d42a9cce9a401190d98afdd94df2cebbd9a885))
+* **deps:** bump googleapis/release-please-action from 5.0.3 to 5.0.4 in the patch-updates group ([#209](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/209)) ([f18e012](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/f18e0125f14508cd966d453760cfc47a4ad49e0f))
+* **deps:** bump the patch-updates group with 5 updates ([#214](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/214)) ([3673ab1](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/3673ab1ea13a4d8776ef9c86cd6cc0e81eafb581))
+* **deps:** update googleapis/release-please-action action to v5.0.4 ([#207](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/issues/207)) ([071f094](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/commit/071f094612f70e6c15292c2db09c05dfd37db65c))
+
 ## [1.12.2](https://github.com/ViacheslavKudinov/doppler-intellij-plugin/compare/v1.12.1...v1.12.2) (2026-12-22)
 
 

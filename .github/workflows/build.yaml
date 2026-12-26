@@ -200,6 +200,7 @@ jobs:
         uses: step-security/anchore-scan-action@a09aeacdedd17f1a8e912b3519ee9d7ea124498a # v7.4.2
         with:
           sbom: ${{ steps.sbom.outputs.path }}
+          grype-version: v0.122.1
           fail-build: true
           severity-cutoff: high
           output-format: table
